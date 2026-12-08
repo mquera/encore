@@ -9,7 +9,7 @@ export interface Settings {
   apiKey: string;
   model: ModelId;
   lang: Lang;
-  maxViewers: number; // cap for the simulated audience (Parallel Live premium: 100k)
+  maxViewers: number; // cap for the simulated audience, chosen before each live
   commentRate: number; // 1 (calm) .. 5 (chaotic)
   gifts: boolean; // "AI gifting"
   mood: Mood;
@@ -57,15 +57,17 @@ const KEYS = {
 
 export const DEFAULT_SETTINGS: Settings = {
   apiKey: "",
-  model: "claude-opus-5-5",
+  model: "claude-haiku-5-5", // fastest, so the chat keeps up with what you say
   lang: "ca",
-  maxViewers: 100_000,
+  maxViewers: 5_000,
   commentRate: 3,
   gifts: true,
   mood: "supportive",
   vision: true,
   record: false,
 };
+
+export const MAX_VIEWERS_LIMIT = 30_000;
 
 const DEFAULT_PROFILE: Profile = { name: "", handle: "", interests: [], onboarded: false };
 
@@ -97,7 +99,11 @@ function write(key: string, value: unknown) {
 }
 
 export const store = {
-  settings: read(KEYS.settings, DEFAULT_SETTINGS),
+  settings: (() => {
+    const s = read(KEYS.settings, DEFAULT_SETTINGS);
+    s.maxViewers = Math.min(MAX_VIEWERS_LIMIT, Math.max(10, s.maxViewers));
+    return s;
+  })(),
   profile: read(KEYS.profile, DEFAULT_PROFILE),
   stats: read(KEYS.stats, DEFAULT_STATS),
   history: (() => {

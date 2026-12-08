@@ -7,9 +7,9 @@ App personal per fer directes simulats davant de fans generats per IA, inspirada
 ## Què fa
 
 - Directe amb la càmera frontal o posterior, comptador d'espectadors, temporitzador, cors i xat que puja.
-- Els fans t'escolten (reconeixement de veu de Safari) i Claude escriu els comentaris segons el que dius. Si fas una pregunta, et responen.
+- Els fans t'escolten (reconeixement de veu de Safari) i Claude Haiku 5.5 escriu els comentaris segons el que dius. Si fas una pregunta, et responen.
 - Si actives la visió, de tant en tant els fans reben un fotograma de la càmera i comenten el que veuen.
-- Fins a 1.000.000 d'espectadors (Parallel Live en dona 100.000 amb Premium).
+- Tu tries el màxim d'espectadors abans de cada directe, de 10 a 30.000.
 - Regals amb animació (rosa, cor, cafè, estrella, corona, diamant, coet, univers) i monedes.
 - Toques un comentari per fixar-lo i els fans reaccionen a la teva resposta.
 - Pots escriure al xat si no vols parlar.

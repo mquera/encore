@@ -5,9 +5,9 @@ import { deleteVideo } from "../lib/videos";
 import { go } from "../main";
 
 const MODELS: [ModelId, string][] = [
-  ["claude-opus-5-5", "Claude Opus 5.5 (millors reaccions)"],
+  ["claude-haiku-5-5", "Claude Haiku 5.5 (el més ràpid i barat)"],
   ["claude-sonnet-5-5", "Claude Sonnet 5.5 (equilibrat)"],
-  ["claude-haiku-5-5", "Claude Haiku 5.5 (més ràpid i barat)"],
+  ["claude-opus-5-5", "Claude Opus 5.5 (reaccions més elaborades, més lent i car)"],
 ];
 
 export function settingsScreen(): HTMLElement {
@@ -20,12 +20,6 @@ export function settingsScreen(): HTMLElement {
   const lang = h("select.field", null, h("option", { value: "ca" }, "Català"), h("option", { value: "es" }, "Castellà"), h("option", { value: "en" }, "Anglès"));
   lang.value = s.lang;
 
-  const maxViewers = h("input", { type: "range", min: "1", max: "6", step: "0.25", value: String(Math.log10(s.maxViewers)) });
-  const maxViewersLabel = h("b");
-  const syncViewers = () => (maxViewersLabel.textContent = Math.round(10 ** Number(maxViewers.value)).toLocaleString("ca"));
-  maxViewers.addEventListener("input", syncViewers);
-  syncViewers();
-
   const rate = h("input", { type: "range", min: "1", max: "5", step: "1", value: String(s.commentRate) });
   const gifts = toggle(s.gifts);
   const vision = toggle(s.vision);
@@ -36,7 +30,6 @@ export function settingsScreen(): HTMLElement {
       apiKey: key.value.trim(),
       model: model.value as ModelId,
       lang: lang.value as Lang,
-      maxViewers: Math.round(10 ** Number(maxViewers.value)),
       commentRate: Number(rate.value),
       gifts: gifts.checked,
       vision: vision.checked,
@@ -86,8 +79,6 @@ export function settingsScreen(): HTMLElement {
       h("h2", null, "Directe"),
       h("label.label", null, "Idioma dels fans"),
       lang,
-      h("label.label", null, "Espectadors màxims: ", maxViewersLabel),
-      maxViewers,
       h("label.label", null, "Velocitat del xat"),
       rate,
       row("Regals dels fans", "Els fans envien roses, corones, coets… i guanyes monedes.", gifts),

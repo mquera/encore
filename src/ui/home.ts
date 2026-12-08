@@ -1,10 +1,10 @@
 import { h, icon } from "../lib/dom";
-import { currentStreak, fameLevel, store, type Mood } from "../lib/store";
+import { currentStreak, fameLevel, MAX_VIEWERS_LIMIT, store, type Mood } from "../lib/store";
 import { formatCount } from "../live/audience";
 import { avatarColor } from "../data/fans";
 import { go } from "../main";
 
-const VIEWER_PRESETS = [100, 1_000, 10_000, 100_000, 1_000_000];
+const VIEWER_PRESETS = [500, 1_000, 5_000, 10_000, MAX_VIEWERS_LIMIT];
 const MOODS: [Mood, string][] = [
   ["supportive", "Fans que t'estimen"],
   ["mixed", "Públic realista"],
@@ -20,25 +20,29 @@ export function homeScreen(): HTMLElement {
   const title = h("input.field", { placeholder: "Títol del directe (opcional)", maxLength: 80 });
   let gameMode = false;
 
+  // Slider plus quick presets; both edit the same value (10 to 30.000).
+  const viewersLabel = h("b", null, settings.maxViewers.toLocaleString("ca"));
+  const viewersRange = h("input", {
+    type: "range",
+    min: "10",
+    max: String(MAX_VIEWERS_LIMIT),
+    step: "10",
+    value: String(settings.maxViewers),
+    oninput: () => setViewers(Number(viewersRange.value)),
+  });
   const viewers = h(
     "div.segmented",
     null,
-    VIEWER_PRESETS.map((v) =>
-      h(
-        "button",
-        {
-          type: "button",
-          class: settings.maxViewers === v ? "on" : "",
-          onclick: (e: Event) => {
-            store.saveSettings({ maxViewers: v });
-            viewers.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
-            (e.currentTarget as HTMLElement).classList.add("on");
-          },
-        },
-        formatCount(v),
-      ),
-    ),
+    VIEWER_PRESETS.map((v) => h("button", { type: "button", "data-v": v, onclick: () => setViewers(v) }, formatCount(v))),
   );
+  function setViewers(v: number) {
+    const clamped = Math.min(MAX_VIEWERS_LIMIT, Math.max(10, Math.round(v)));
+    store.saveSettings({ maxViewers: clamped });
+    viewersLabel.textContent = clamped.toLocaleString("ca");
+    viewersRange.value = String(clamped);
+    viewers.querySelectorAll("button").forEach((b) => b.classList.toggle("on", Number(b.dataset.v) === clamped));
+  }
+  setViewers(settings.maxViewers);
 
   const mood = h(
     "div.segmented",
@@ -118,7 +122,8 @@ export function homeScreen(): HTMLElement {
       "section.card",
       null,
       title,
-      h("label.label", null, "Espectadors màxims"),
+      h("label.label", null, "Espectadors màxims: ", viewersLabel),
+      viewersRange,
       viewers,
       h("label.label", null, "Tipus de públic"),
       mood,

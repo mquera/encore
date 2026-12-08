@@ -5,7 +5,7 @@ Les dades de Parallel Live surten de la fitxa de l'App Store (EUA i Espanya, con
 | Funció | Parallel Live gratis | Parallel Live Premium | Encore |
 |---|---|---|---|
 | Directe amb fans d'IA | Sí, amb anuncis | Sí | Sí, sense anuncis |
-| Espectadors màxims | Limitat | 100.000 | Configurable fins a 1.000.000 |
+| Espectadors màxims | Limitat | 100.000 | El tries abans de cada directe, fins a 30.000 |
 | Regals dels fans | No | Sí | Sí, 8 regals amb 3 nivells d'animació |
 | Monedes | Es compren (0,99 € per 20) | Es compren | Es guanyen amb els regals |
 | Xat que respon al que dius | Sí | Sí | Sí, amb Claude i reconeixement de veu |
@@ -34,4 +34,4 @@ Les dades de Parallel Live surten de la fitxa de l'App Store (EUA i Espanya, con
 | Claude Sonnet 5.5 | 1 a 2 $ |
 | Claude Opus 5.5 | 2 a 4 $ |
 
-Opus dona les reaccions més naturals i és el model per defecte. Si fas directes llargs o sovint, Haiku surt unes 40 vegades més barat. El model es canvia a Configuració.
+Haiku és el model per defecte perquè és el més ràpid, i al xat d'un directe la rapidesa importa més que la profunditat. També és unes 40 vegades més barat que Opus. Opus i Sonnet es poden triar a Configuració.
