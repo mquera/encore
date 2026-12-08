@@ -46,6 +46,7 @@ export const ABOUT: Record<PersonKind, L> = {
       "{host} mírala cuando te habla jaja", "{name} ríete otra vez", "{name} tiene que salir en todos los directos",
       "se nota que {name} te gusta", "{name} cuéntanos algo de {host}", "ok {name} manda aquí",
       "{name} no te vayas!!", "{host} invita a {name} a algo ya", "{name} cuánto aguantas a {host}",
+      "{name} ha mejorado el directo un 200%", "{name} quédate que contigo hay más gente", "{name} tú eres la estrella hoy", "{host} hoy no eres el protagonista, es {name}", "{name} cuéntanos de qué os conocéis", "{name} qué opinas de {host} de verdad", "{name} sonríe otra vez a cámara", "{name} saluda a los de méxico", "{name} saluda a los de argentina", "otro directo con {name} ya", "{host} estás rojo jajaja", "{name} y {host} parecen de peli", "{name} tiene más carisma que todo el chat junto", "{name} enséñale a {host} a hablar jaja", "{name} el directo es tuyo", "{name} qué buen rollo transmites", "{host} disimula un poco que se nota", "{name} ignora a {host} y habla con nosotros", "{name} tienes tiktok?", "{name} vuelve mañana porfa", "{name} eres la mejor invitada", "{name} cuántos años os conocéis?", "{name} di hola a mi madre que nos ve", "se nota que {name} es la lista del grupo", "{name} no te rías que se pone nervioso", 
     ],
     en: [
       "{name} has better vibes than you", "{name} talk more pls", "{host} and {name} are cute together",
@@ -58,6 +59,7 @@ export const ABOUT: Record<PersonKind, L> = {
       "we can tell you like {name}", "{name} tell us something about {host}", "ok {name} is in charge now",
       "{name} don't leave!!", "{host} take {name} out already", "{name} how do you put up with him",
       "{name} is way out of your league bro", "chat is in love with {name}",
+      "{name} made this stream 200% better", "{name} stay, viewers went up when you came", "{name} is the star tonight", "{host} you're not the main character anymore, {name} is", "{name} how did you two meet?", "{name} what do you really think of {host}", "{name} smile at the camera again", "{name} say hi to the uk", "{name} say hi to texas", "stream with {name} again pls", "{host} you're blushing lol", "{name} and {host} look like a movie couple", "{name} has more charisma than the whole chat", "{name} teach {host} how to talk lol", "{name} the stream is yours now", "{name} such good energy", "{host} be cool bro we can tell", "{name} ignore him and talk to us", "{name} do you have tiktok?", "{name} come back tomorrow pls", "{name} best guest ever", "{name} how long have you known him?", "{name} say hi to my mom she's watching", "{name} is clearly the smart one", "{name} stop laughing he's getting nervous", "{name} hi from brazil", "petition for {name} to get her own stream", "{name} you're glowing", 
     ],
   },
   him: {
@@ -68,6 +70,7 @@ export const ABOUT: Record<PersonKind, L> = {
       "{name} cuenta un chiste", "{name} qué haces jajaja", "{name} cállate un poco jaja", "{name} el payaso del grupo",
       "{name} sal de la cámara jajaja", "{name} tiene más carisma que {host}", "{name} haz un saludo a tu madre",
       "{name} ese no es tu sitio", "{name} lleva 3 copas mínimo", "{name} vete a por bebida",
+      "{name} enseña tus pasos de baile", "{name} quién te ha vestido hoy jajaja", "{name} pide perdón al chat", "{name} di tu frase mítica", "{name} cuántos cubatas llevas", "{name} haz una imitación de {host}", "{name} no te duermas", "{name} el que más grita siempre", "{name} danos un consejo para ligar jaja", "{name} y {host} quién es más pesado?", "{name} saluda a la cámara bien", "mañana {name} no se acuerda de nada", "{name} reto: 10 flexiones ya", "{name} pon una canción", "{name} el dj de la noche", 
     ],
     en: [
       "{name} is a mess lol", "{name} say something", "who invited {name}", "{name} looks like he didn't sleep",
@@ -76,6 +79,7 @@ export const ABOUT: Record<PersonKind, L> = {
       "{name} tell a joke", "{name} what are you doing lol", "{name} chill a bit lol", "{name} the clown of the group",
       "{name} get out of the frame lol", "{name} has more rizz than {host}", "{name} say hi to your mom",
       "{name} is at least 3 drinks in", "{name} go get drinks",
+      "{name} show us your dance moves", "{name} who dressed you today lol", "{name} apologize to chat", "{name} say your famous line", "{name} how many drinks so far", "{name} do an impression of {host}", "{name} don't fall asleep", "{name} is always the loudest", "{name} give us dating advice lol", "{name} or {host}, who's more annoying?", "{name} wave properly", "{name} won't remember any of this tomorrow", "{name} challenge: 10 pushups now", "{name} play a song", "{name} dj of the night", 
     ],
   },
 };
