@@ -25,6 +25,8 @@ export interface Settings {
   mood: Mood;
   vision: boolean; // send a camera frame so fans react to what they see
   record: boolean; // record every live automatically
+  privateMode: boolean; // free bank only, no recording, nothing saved about the live
+  voice: boolean; // listen to the streamer so the fans react to what they say
 }
 
 export interface Profile {
@@ -79,6 +81,8 @@ export const DEFAULT_SETTINGS: Settings = {
   mood: "supportive",
   vision: true,
   record: false,
+  privateMode: true,
+  voice: true,
 };
 
 export const MAX_VIEWERS_LIMIT = 30_000;

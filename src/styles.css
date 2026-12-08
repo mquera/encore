@@ -244,3 +244,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .secret-name::placeholder { color: #ccc; }
 .secret-listening { font-size: 11px; color: #ffe28a; text-shadow: 0 1px 2px #000; }
 .secret-listening[hidden] { display: none; }
+.live .iconbtn.mic.off { color: #ff6b6b; }
+.live .iconbtn.mic.off .icon { position: relative; }
+.live .iconbtn.mic.off .icon::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; background: currentColor; transform: rotate(-45deg); }

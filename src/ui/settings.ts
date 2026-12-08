@@ -163,6 +163,8 @@ export function settingsScreen(): HTMLElement {
   const gifts = toggle(s.gifts);
   const vision = toggle(s.vision);
   const record = toggle(s.record);
+  const voice = toggle(s.voice);
+  const privacy = toggle(s.privateMode);
 
   function save() {
     store.saveSettings({
@@ -177,6 +179,8 @@ export function settingsScreen(): HTMLElement {
       gifts: gifts.checked,
       vision: vision.checked,
       record: record.checked,
+      voice: voice.checked,
+      privateMode: privacy.checked,
     });
   }
 
@@ -210,6 +214,8 @@ export function settingsScreen(): HTMLElement {
       speechLang,
       h("label.label", null, "Velocitat del xat"),
       rate,
+      row("Mode privat", "Només el banc de comentaris (cap IA), sense gravar i sense guardar el directe a l'historial.", privacy),
+      row("Els fans t'escolten", "Reaccionen al que dius. Safari pot enviar l'àudio a Apple per transcriure'l, com el dictat del teclat.", voice),
       row("Regals dels fans", "Els fans envien roses, corones, coets… i guanyes monedes.", gifts),
       row("Els fans veuen la càmera", "Amb Gemini o Claude, envia un fotograma de tant en tant perquè comentin el que veuen.", vision),
       row("Gravar sempre", "Desa cada directe amb els comentaris sobreimpresos.", record),

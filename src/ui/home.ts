@@ -70,6 +70,12 @@ export function homeScreen(): HTMLElement {
     h("button.on", { type: "button", onclick: (e: Event) => setMode(e, false) }, "Càmera frontal"),
     h("button", { type: "button", onclick: (e: Event) => setMode(e, true) }, icon("game", 16), " Mode joc"),
   );
+  const privacy = h("input.switch", {
+    type: "checkbox",
+    checked: settings.privateMode,
+    onchange: () => store.saveSettings({ privateMode: privacy.checked }),
+  });
+
   function setMode(e: Event, game: boolean) {
     gameMode = game;
     modeToggle.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
@@ -131,6 +137,12 @@ export function homeScreen(): HTMLElement {
       mood,
       h("label.label", null, "Mode"),
       modeToggle,
+      h(
+        "label.toggle-row",
+        null,
+        h("div", null, h("b", null, "Mode privat"), h("small.muted", null, "No s'envia res a cap IA, no es grava i el directe no queda guardat.")),
+        privacy,
+      ),
       h(
         "button.golive",
         {

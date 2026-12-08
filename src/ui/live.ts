@@ -45,8 +45,9 @@ export function liveScreen(opts: LiveOptions) {
   let lastRequestAt = 0;
   let bank: BankEngine | null = null;
   // Which source feeds the chat; drops to the free bank if the AI key is missing or fails.
-  let source: "bank" | "gemini" | "claude" =
-    settings.provider === "gemini" && settings.geminiKey ? "gemini" : settings.provider === "claude" && settings.apiKey ? "claude" : "bank";
+  let source: "bank" | "gemini" | "claude" = settings.privateMode
+    ? "bank"
+    : settings.provider === "gemini" && settings.geminiKey ? "gemini" : settings.provider === "claude" && settings.apiKey ? "claude" : "bank";
   let transcriptCursor = 0; // chars of transcript already "heard" by the fans
   let coins = 0;
   let newFollowers = 0;
@@ -76,6 +77,17 @@ export function liveScreen(opts: LiveOptions) {
   const pinnedEl = h("div.pinned");
   const recBadge = h("span.rec-badge", { hidden: true }, icon("rec", 10), "REC");
   const say = h("input.say", { placeholder: "Escriu al xat…", enterKeyHint: "send" });
+
+  let listening = settings.voice;
+  const micBtn = h("button.iconbtn.mic", { "aria-label": "Escoltar la veu", onclick: () => toggleVoice() }, icon("mic"));
+  micBtn.classList.toggle("off", !listening);
+  function toggleVoice() {
+    listening = !listening;
+    store.saveSettings({ voice: listening });
+    micBtn.classList.toggle("off", !listening);
+    if (listening && speechSupported()) listener.start();
+    else listener.stop();
+  }
 
   // Secret panel: double-tap the video to show it. Nothing on screen gives it away.
   const nameInput = h("input.secret-name", { placeholder: "Nom", autocapitalize: "words", enterKeyHint: "done" });
@@ -142,7 +154,8 @@ export function liveScreen(opts: LiveOptions) {
         "div.controls",
         null,
         say,
-        h("button.iconbtn", { "aria-label": "Gravar", onclick: () => !recorder && startRecording() }, icon("rec")),
+        settings.privateMode ? null : h("button.iconbtn", { "aria-label": "Gravar", onclick: () => !recorder && startRecording() }, icon("rec")),
+        micBtn,
         h("button.iconbtn", { "aria-label": "Girar càmera", onclick: () => flip() }, icon("flip")),
         h("button.iconbtn", { "aria-label": "Enviar cor", onclick: () => burstHearts(6) }, icon("heart")),
       ),
@@ -519,9 +532,11 @@ export function liveScreen(opts: LiveOptions) {
     bank = await BankEngine.load();
     listener.lastSpeechAt = Date.now(); // no "are you there?" comments in the first seconds
     await startCamera();
-    if (speechSupported()) listener.start();
+    if (!listening) {
+      // Voice off: the chat runs on the secret panel and typed messages.
+    } else if (speechSupported()) listener.start();
     else setStatus("Aquest navegador no té reconeixement de veu; escriu al xat perquè els fans reaccionin.");
-    if (settings.record) await startRecording();
+    if (settings.record && !settings.privateMode) await startRecording();
     pushComment({ user: "encore", text: "Estàs en directe. Saluda el teu públic!", system: true });
     fetchMore(true);
     drip();
@@ -554,7 +569,7 @@ export function liveScreen(opts: LiveOptions) {
       topGifter: top,
       hasVideo,
     };
-    store.addHistory(rec);
+    if (!settings.privateMode) store.addHistory(rec);
     const s = store.stats;
     store.saveStats({
       followers: s.followers + newFollowers,

@@ -23,3 +23,9 @@ També el pots posar directament al camp "Nom" del panell i tocar "ella" o "ell"
 Quan el xat té el nom, la saluda i durant tot el directe en parla: la shippeja amb tu, li demana l'insta, et pica perquè et poses nerviós. Amb un amic ("ell"), el xat se'n riu i li demana que canti o balli. Amb dues noies o més, el xat també les compara i en parla juntes. Cada vegada que dius un nom que ja coneix, el xat en parla més durant una estona.
 
 Les frases amb noms funcionen sense IA. Amb Gemini o Claude, l'IA també rep els noms i els fa servir.
+
+## Mode privat i veu
+
+El mode privat ve activat per defecte (interruptor a la pantalla d'inici i a Configuració). Mentre està activat, els comentaris surten només del banc, sense enviar res a Gemini ni a Claude, no es grava cap vídeo i el directe no queda a l'historial. Els noms només existeixen mentre dura el directe. Els comptadors de seguidors, monedes i ratxa sí que continuen sumant.
+
+Per defecte, els fans t'escolten. El botó del micròfon, a baix del directe, ho apaga i ho torna a encendre (quan està apagat surt ratllat en vermell). Amb la veu apagada no surt res del mòbil, i el xat funciona amb el panell secret i amb el que escriguis.
