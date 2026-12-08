@@ -31,7 +31,7 @@ export interface Scenario {
 export function randomScenario(): Scenario {
   const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
   const topic = pick(TOPICS.filter((t) => t !== "general"));
-  return { lang: Math.random() < 0.55 ? "es" : "en", mood: pick(MOODS), topic, situation: pick(SITUATIONS) };
+  return { lang: Math.random() < 0.75 ? "en" : "es", mood: pick(MOODS), topic, situation: pick(SITUATIONS) };
 }
 
 export function scenarioPrompt(s: Scenario, count: number): string {

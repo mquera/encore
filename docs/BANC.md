@@ -18,7 +18,7 @@ Amb Gemini o Claude, cada comentari que escriu la IA es guarda al banc del telè
 4. Tria comentaris que encaixin: si preguntes sobre menjar, respostes sobre menjar; si saludes, salutacions; si calles, "hola? se congeló?".
 5. No repeteix cap comentari dins del mateix directe fins que se n'acaben.
 
-Els comentaris surten només en castellà, en anglès o barrejats, segons el que triïs. Tu pots parlar en català, castellà o anglès; ho tries a "Idioma en què parles tu".
+Els comentaris surten només en anglès, en castellà o barrejats (per defecte, 75% anglès i 25% castellà), segons el que triïs. L'idioma de cada comentari no depèn del que parlis tu: si parles en castellà, també et poden respondre en anglès, i al revés. Tu pots parlar en català, castellà o anglès; ho tries a "Idioma en què parles tu".
 
 ## Omplir el banc
 

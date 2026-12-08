@@ -71,7 +71,7 @@ export const DEFAULT_SETTINGS: Settings = {
   geminiModel: "gemini-3.5-flash-lite", // free tier, highest daily allowance of the Flash family
   apiKey: "",
   model: "claude-haiku-5-5", // fastest, so the chat keeps up with what you say
-  lang: "es",
+  lang: "mix",
   speechLang: "es",
   maxViewers: 5_000,
   commentRate: 3,
@@ -118,6 +118,12 @@ export const store = {
     s.maxViewers = Math.min(MAX_VIEWERS_LIMIT, Math.max(10, s.maxViewers));
     // Fans no longer write in Catalan; keep it only as the speech language.
     if ((s.lang as string) === "ca") s.lang = "es";
+    // The mixed chat became 75% English / 25% Spanish and the default; move everyone to it once.
+    if (!localStorage.getItem("encore.lang75")) {
+      s.lang = "mix";
+      write(KEYS.settings, s);
+      write("encore.lang75", true);
+    }
     if (!["bank", "gemini", "claude"].includes(s.provider)) s.provider = s.apiKey ? "claude" : "bank";
     return s;
   })(),

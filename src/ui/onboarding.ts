@@ -14,9 +14,9 @@ export function onboardingScreen(): HTMLElement {
   const lang = h(
     "select.field",
     null,
-    h("option", { value: "es" }, "Castellà"),
+    h("option", { value: "mix" }, "Anglès i castellà barrejats (75/25)"),
     h("option", { value: "en" }, "Anglès"),
-    h("option", { value: "mix" }, "Castellà i anglès barrejats"),
+    h("option", { value: "es" }, "Castellà"),
   );
   lang.value = store.settings.lang;
   const speech = h(

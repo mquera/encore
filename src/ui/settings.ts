@@ -157,7 +157,7 @@ export function settingsScreen(): HTMLElement {
   }
 
   // Live
-  const lang = select<Lang>([["es", "Castellà"], ["en", "Anglès"], ["mix", "Castellà i anglès barrejats"]], s.lang);
+  const lang = select<Lang>([["mix", "Anglès i castellà barrejats (75/25)"], ["en", "Anglès"], ["es", "Castellà"]], s.lang);
   const speechLang = select<SpeechLang>([["ca", "Català"], ["es", "Castellà"], ["en", "Anglès"]], s.speechLang);
   const rate = h("input", { type: "range", min: "1", max: "5", step: "1", value: String(s.commentRate) });
   const gifts = toggle(s.gifts);

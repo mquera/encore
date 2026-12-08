@@ -85,7 +85,7 @@ export class BankEngine {
   pick(n: number, lang: Lang, mood: Mood, s: Signals, allowGifts: boolean): FanComment[] {
     const out: FanComment[] = [];
     for (let i = 0; i < n; i++) {
-      const l: "es" | "en" = lang === "mix" ? (Math.random() < 0.6 ? "es" : "en") : lang;
+      const l: "es" | "en" = lang === "mix" ? (Math.random() < 0.75 ? "en" : "es") : lang;
       const entry = this.choose(l, mood, s);
       if (!entry) break;
       this.used.add(entry.t);

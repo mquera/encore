@@ -56,7 +56,7 @@ export class FanAIError extends Error {
 export const LANG_TEXT: Record<Lang, string> = {
   es: "Spanish (mix of Spain and Latin America). Never Catalan or any other language.",
   en: "English. Never any other language.",
-  mix: "Spanish and English mixed like an international chat: about 60% Spanish, 40% English, each message entirely in one of the two. Never Catalan or any other language.",
+  mix: "English and Spanish mixed like an international chat: about 75% English, 25% Spanish, each message entirely in one of the two. Keep this ratio whatever language the streamer speaks. Never Catalan or any other language.",
 };
 
 export const MOOD_TEXT: Record<Mood, string> = {
@@ -70,7 +70,7 @@ export const SYSTEM = `You write the live chat for a simulated livestream. The s
 
 Write messages the way real viewers type in a live chat on a phone: short, casual, lowercase is common, occasional slang, emoji-free (the app has no emoji font), some typos are fine. Each viewer is a different person with their own username and attitude.
 
-The streamer may speak Catalan, Spanish or English. Understand whatever they say, but write the chat only in the language(s) requested.
+The streamer may speak Catalan, Spanish or English. Understand whatever they say, but write the chat only in the language(s) requested, whatever language the streamer is speaking. A viewer can answer an English sentence in Spanish or a Spanish sentence in English.
 
 What makes the chat feel alive:
 - React to what the streamer just said: answer their questions, pick up on details, names and topics, ask follow-ups, joke about it.
