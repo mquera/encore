@@ -5,9 +5,13 @@ import { bumpStreak, store, type LiveRecord } from "../lib/store";
 import { openCamera, stopStream, grabFrame, Listener, speechSupported, type Facing } from "../live/media";
 import { Audience, formatCount } from "../live/audience";
 import { Recorder, recordingSupported } from "../live/recorder";
-import { generateFanComments, FanAIError, type FanComment } from "../ai/fans";
-import { avatarColor, followLine, offlineComment, randomHandle } from "../data/fans";
-import { giftById, randomGift, type Gift } from "../data/gifts";
+import { FanAIError, type FanComment, type FanContext } from "../ai/schema";
+import { claudeComments } from "../ai/claude";
+import { geminiComments } from "../ai/gemini";
+import { BankEngine, analyze } from "../bank/engine";
+import { saveToBank } from "../bank/store";
+import { avatarColor, followLine } from "../data/fans";
+import { giftById, type Gift } from "../data/gifts";
 import { saveVideo } from "../lib/videos";
 import { go } from "../main";
 
@@ -32,14 +36,16 @@ export function liveScreen(opts: LiveOptions) {
   let stream: MediaStream | null = null;
   let facing: Facing = opts.gameMode ? "environment" : "user";
   const audience = new Audience(settings.maxViewers);
-  const listener = new Listener(settings.lang);
+  const listener = new Listener(settings.speechLang);
   const queue: FanComment[] = [];
   const shown: ShownComment[] = [];
   let pinned: string | undefined;
   let inFlight: AbortController | null = null;
   let lastRequestAt = 0;
-  let aiError = "";
-  let aiOff = !settings.apiKey;
+  let bank: BankEngine | null = null;
+  // Which source feeds the chat; drops to the free bank if the AI key is missing or fails.
+  let source: "bank" | "gemini" | "claude" =
+    settings.provider === "gemini" && settings.geminiKey ? "gemini" : settings.provider === "claude" && settings.apiKey ? "claude" : "bank";
   let transcriptCursor = 0; // chars of transcript already "heard" by the fans
   let coins = 0;
   let newFollowers = 0;
@@ -210,69 +216,70 @@ export function liveScreen(opts: LiveOptions) {
     if (ended) return;
     const now = Date.now();
     if (inFlight && !urgent) return;
-    if (!urgent && now - lastRequestAt < 3500) return;
+    if (!urgent && now - lastRequestAt < (source === "bank" ? 1500 : 3500)) return;
+    lastRequestAt = now;
 
-    if (aiOff) {
-      fillOffline();
+    const full = transcript();
+    const recent = full.slice(Math.max(0, transcriptCursor - 200)).slice(-1500);
+    transcriptCursor = full.length;
+
+    if (source === "bank") {
+      fillFromBank(recent, urgent);
       return;
     }
 
     inFlight?.abort();
     const ctrl = new AbortController();
     inFlight = ctrl;
-    lastRequestAt = now;
-
-    const full = transcript();
-    const recent = full.slice(Math.max(0, transcriptCursor - 200)).slice(-1500);
-    transcriptCursor = full.length;
-    const earlier = full.length > 1500 ? full.slice(0, full.length - 1500).slice(-1200) : "";
     const useVision = settings.vision && (opts.gameMode || Math.random() < 0.35);
+    const ctx: FanContext = {
+      lang: settings.lang,
+      mood: settings.mood,
+      streamerName: profile.name,
+      title: opts.title,
+      interests: profile.interests,
+      transcriptRecent: recent,
+      transcriptEarlier: full.length > 1500 ? full.slice(0, full.length - 1500).slice(-1200) : "",
+      recentComments: shown.slice(-15).map((c) => `${c.user}: ${c.text}`),
+      pinned,
+      viewers: audience.viewers,
+      count: batchSize(),
+      allowGifts: settings.gifts,
+      gameMode: opts.gameMode,
+      frameJpegBase64: useVision ? grabFrame(video) : undefined,
+    };
 
     try {
-      const comments = await generateFanComments(
-        {
-          apiKey: settings.apiKey,
-          model: settings.model,
-          lang: settings.lang,
-          mood: settings.mood,
-          streamerName: profile.name,
-          title: opts.title,
-          interests: profile.interests,
-          transcriptRecent: recent,
-          transcriptEarlier: earlier,
-          recentComments: shown.slice(-15).map((c) => `${c.user}: ${c.text}`),
-          pinned,
-          viewers: audience.viewers,
-          count: batchSize(),
-          allowGifts: settings.gifts,
-          gameMode: opts.gameMode,
-          frameJpegBase64: useVision ? grabFrame(video) : undefined,
-        },
-        ctrl.signal,
-      );
+      const comments =
+        source === "gemini"
+          ? await geminiComments(settings.geminiKey, settings.geminiModel, ctx, ctrl.signal)
+          : await claudeComments(settings.apiKey, settings.model, ctx, ctrl.signal);
       if (ended || ctrl.signal.aborted) return;
       if (urgent) queue.length = 0; // fresher reactions replace the stale backlog
       queue.push(...comments);
+      saveToBank(comments); // every AI comment is kept for the free mode
       pinned = undefined;
-      aiError = "";
       setStatus("");
     } catch (error) {
       if (ctrl.signal.aborted) return;
-      aiError = error instanceof FanAIError ? error.message : "Error desconegut amb l'IA";
-      if (error instanceof FanAIError && error.kind === "auth") aiOff = true;
-      setStatus(`${aiError} Faig servir comentaris predefinits.`);
-      fillOffline();
+      const msg = error instanceof FanAIError ? error.message : "Error desconegut amb l'IA.";
+      // Bad key or no quota left: use the free bank for the rest of the live.
+      if (error instanceof FanAIError && (error.kind === "auth" || error.kind === "rate")) source = "bank";
+      setStatus(`${msg} Continuo amb el banc de comentaris.`);
+      fillFromBank(recent, urgent);
     } finally {
       if (inFlight === ctrl) inFlight = null;
     }
   }
 
-  function fillOffline() {
-    const n = batchSize();
-    for (let i = 0; i < n; i++) {
-      const gift = settings.gifts && Math.random() < 0.12 ? randomGift().id : "none";
-      queue.push({ user: randomHandle(), text: offlineComment(settings.lang, settings.mood, profile.name), gift, follows: Math.random() < 0.1 });
-    }
+  function fillFromBank(recent: string, urgent: boolean) {
+    if (!bank) return;
+    const signals = analyze(recent + (pinned ? " " + pinned : ""), Date.now() - listener.lastSpeechAt);
+    // Small batches so the chat follows each new sentence.
+    const n = Math.max(3, Math.round(batchSize() / 3));
+    if (urgent) queue.length = 0;
+    queue.push(...bank.pick(n, settings.lang, settings.mood, signals, settings.gifts));
+    pinned = undefined;
   }
 
   // ---- loops ----
@@ -286,7 +293,7 @@ export function liveScreen(opts: LiveOptions) {
       if (gift) showGift(next.user, gift);
       if (next.follows) {
         newFollowers++;
-        if (Math.random() < 0.3) pushComment({ user: next.user, text: followLine(settings.lang) });
+        if (Math.random() < 0.3) pushComment({ user: next.user, text: followLine(next.lang) });
       }
     }
     if (queue.length < 3) fetchMore();
@@ -305,7 +312,7 @@ export function liveScreen(opts: LiveOptions) {
     const s = Math.floor((Date.now() - startedAt) / 1000);
     timerEl.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     // When the streamer has said something new, ask for fresh reactions.
-    if (transcript().length - transcriptCursor > 60) fetchMore();
+    if (transcript().length - transcriptCursor > (source === "bank" ? 25 : 60)) fetchMore();
   }, 1000);
 
   // ---- recording ----
@@ -328,6 +335,8 @@ export function liveScreen(opts: LiveOptions) {
 
   // ---- lifecycle ----
   async function begin() {
+    bank = await BankEngine.load();
+    listener.lastSpeechAt = Date.now(); // no "are you there?" comments in the first seconds
     await startCamera();
     if (speechSupported()) listener.start();
     else setStatus("Aquest navegador no té reconeixement de veu; escriu al xat perquè els fans reaccionin.");

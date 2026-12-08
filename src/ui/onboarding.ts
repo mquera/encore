@@ -1,5 +1,5 @@
 import { h } from "../lib/dom";
-import { store, type Lang } from "../lib/store";
+import { store, type Lang, type SpeechLang } from "../lib/store";
 import { go } from "../main";
 
 const INTERESTS = [
@@ -14,11 +14,19 @@ export function onboardingScreen(): HTMLElement {
   const lang = h(
     "select.field",
     null,
+    h("option", { value: "es" }, "Castellà"),
+    h("option", { value: "en" }, "Anglès"),
+    h("option", { value: "mix" }, "Castellà i anglès barrejats"),
+  );
+  lang.value = store.settings.lang;
+  const speech = h(
+    "select.field",
+    null,
     h("option", { value: "ca" }, "Català"),
     h("option", { value: "es" }, "Castellà"),
     h("option", { value: "en" }, "Anglès"),
   );
-  lang.value = store.settings.lang;
+  speech.value = store.settings.speechLang;
 
   const chips = h(
     "div.chips",
@@ -51,6 +59,8 @@ export function onboardingScreen(): HTMLElement {
     handle,
     h("label.label", null, "Idioma dels fans"),
     lang,
+    h("label.label", null, "En quin idioma parlaràs?"),
+    speech,
     h("label.label", null, "Què vols fer a Encore?"),
     chips,
     h(
@@ -60,7 +70,7 @@ export function onboardingScreen(): HTMLElement {
           const n = name.value.trim() || "Tu";
           const hd = (handle.value.trim() || n).replace(/^@/, "").toLowerCase().replace(/\s+/g, "_");
           store.saveProfile({ name: n, handle: hd, interests: [...chosen], onboarded: true });
-          store.saveSettings({ lang: lang.value as Lang });
+          store.saveSettings({ lang: lang.value as Lang, speechLang: speech.value as SpeechLang });
           go({ name: "home" });
         },
       },

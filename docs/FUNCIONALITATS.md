@@ -8,7 +8,7 @@ Les dades de Parallel Live surten de la fitxa de l'App Store (EUA i Espanya, con
 | Espectadors màxims | Limitat | 100.000 | El tries abans de cada directe, fins a 30.000 |
 | Regals dels fans | No | Sí | Sí, 8 regals amb 3 nivells d'animació |
 | Monedes | Es compren (0,99 € per 20) | Es compren | Es guanyen amb els regals |
-| Xat que respon al que dius | Sí | Sí | Sí, amb Claude i reconeixement de veu |
+| Xat que respon al que dius | Sí | Sí | Sí: banc gratuït, Gemini o Claude |
 | Fans que veuen la càmera | No consta | No consta | Sí, opcional |
 | Game Mode | Sí (captura de pantalla nativa) | Sí | Mode joc amb la càmera posterior (vegeu més avall) |
 | Gravar el directe | Sí | Sí | Sí, amb comentaris sobreimpresos |
@@ -17,8 +17,8 @@ Les dades de Parallel Live surten de la fitxa de l'App Store (EUA i Espanya, con
 | Fixar un comentari | No consta | No consta | Sí |
 | Escriure al xat | No consta | No consta | Sí |
 | Resum amb ritme de parla | "Performance insights" a la web | | Paraules per minut i consell |
-| Idiomes dels fans | 24 idiomes d'interfície | | Català, castellà, anglès |
-| Preu | 0 € | 7,99 €/setmana o 79,99 €/any | Només el consum de l'API |
+| Idiomes dels fans | 24 idiomes d'interfície | | Castellà, anglès o barrejats |
+| Preu | 0 € | 7,99 €/setmana o 79,99 €/any | 0 € (o cèntims si fas servir Claude) |
 
 ## Diferències tècniques
 
@@ -26,7 +26,7 @@ Les dades de Parallel Live surten de la fitxa de l'App Store (EUA i Espanya, con
 
 **Reconeixement de veu.** Fa servir el de Safari. Funciona bé en català, castellà i anglès, però iOS l'atura de tant en tant i l'app el reinicia sola. Si algun cop no t'escolta, escriu al xat i els fans reaccionen igual.
 
-**Cost.** Cada tanda de comentaris és una crida a l'API de Claude, i en un directe de 10 minuts se'n fan entre 60 i 120 segons la velocitat del xat. És una estimació feta amb els preus públics, no una mesura:
+**Cost amb Claude.** Els modes banc i Gemini són gratuïts. Amb Claude, cada tanda de comentaris és una crida a l'API, i en un directe de 10 minuts se'n fan entre 60 i 120 segons la velocitat del xat. És una estimació feta amb els preus públics, no una mesura:
 
 | Model | 10 minuts de directe, aproximadament |
 |---|---|
@@ -34,4 +34,4 @@ Les dades de Parallel Live surten de la fitxa de l'App Store (EUA i Espanya, con
 | Claude Sonnet 5.5 | 1 a 2 $ |
 | Claude Opus 5.5 | 2 a 4 $ |
 
-Haiku és el model per defecte perquè és el més ràpid, i al xat d'un directe la rapidesa importa més que la profunditat. També és unes 40 vegades més barat que Opus. Opus i Sonnet es poden triar a Configuració.
+Si fas servir Claude, Haiku és el model per defecte perquè és el més ràpid, i al xat d'un directe la rapidesa importa més que la profunditat. També és unes 40 vegades més barat que Opus.

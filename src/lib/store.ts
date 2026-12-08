@@ -2,13 +2,23 @@
 // device: there is no account and no server.
 
 export type ModelId = "claude-opus-5-5" | "claude-sonnet-5-5" | "claude-haiku-5-5";
-export type Lang = "ca" | "es" | "en";
+export type GeminiModelId = "gemini-3.5-flash-lite" | "gemini-3.8-flash";
+/** Where fan comments come from. "bank" is free and offline. */
+export type Provider = "bank" | "gemini" | "claude";
+/** Language the fans write in. */
+export type Lang = "es" | "en" | "mix";
+/** Language the streamer speaks, for speech recognition. */
+export type SpeechLang = "ca" | "es" | "en";
 export type Mood = "supportive" | "mixed" | "spicy";
 
 export interface Settings {
-  apiKey: string;
+  provider: Provider;
+  geminiKey: string;
+  geminiModel: GeminiModelId;
+  apiKey: string; // Anthropic
   model: ModelId;
   lang: Lang;
+  speechLang: SpeechLang;
   maxViewers: number; // cap for the simulated audience, chosen before each live
   commentRate: number; // 1 (calm) .. 5 (chaotic)
   gifts: boolean; // "AI gifting"
@@ -56,9 +66,13 @@ const KEYS = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
+  provider: "bank",
+  geminiKey: "",
+  geminiModel: "gemini-3.5-flash-lite", // free tier, highest daily allowance of the Flash family
   apiKey: "",
   model: "claude-haiku-5-5", // fastest, so the chat keeps up with what you say
-  lang: "ca",
+  lang: "es",
+  speechLang: "es",
   maxViewers: 5_000,
   commentRate: 3,
   gifts: true,
@@ -102,6 +116,9 @@ export const store = {
   settings: (() => {
     const s = read(KEYS.settings, DEFAULT_SETTINGS);
     s.maxViewers = Math.min(MAX_VIEWERS_LIMIT, Math.max(10, s.maxViewers));
+    // Fans no longer write in Catalan; keep it only as the speech language.
+    if ((s.lang as string) === "ca") s.lang = "es";
+    if (!["bank", "gemini", "claude"].includes(s.provider)) s.provider = s.apiKey ? "claude" : "bank";
     return s;
   })(),
   profile: read(KEYS.profile, DEFAULT_PROFILE),

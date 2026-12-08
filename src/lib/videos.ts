@@ -49,7 +49,11 @@ export async function deleteVideo(id: string): Promise<void> {
 /** Opens the iOS share sheet ("Save video") when possible, otherwise downloads. */
 export async function shareVideo(blob: Blob, name: string) {
   const ext = blob.type.includes("mp4") ? "mp4" : "webm";
-  const file = new File([blob], `${name}.${ext}`, { type: blob.type });
+  return shareFile(blob, `${name}.${ext}`);
+}
+
+export async function shareFile(blob: Blob, fileName: string) {
+  const file = new File([blob], fileName, { type: blob.type });
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });

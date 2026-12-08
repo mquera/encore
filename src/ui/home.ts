@@ -111,13 +111,15 @@ export function homeScreen(): HTMLElement {
       stat(icon("coin", 18), formatCount(stats.coins), "monedes"),
       stat(icon("eye", 18), formatCount(stats.peakViewers), "rècord"),
     ),
-    !settings.apiKey
-      ? h(
-          "button.notice",
-          { onclick: () => go({ name: "settings" }) },
-          "Sense clau d'API els fans fan servir frases predefinides. Afegeix la teva clau de Claude a Configuració perquè t'escoltin i et responguin.",
-        )
-      : null,
+    h(
+      "button.notice",
+      { onclick: () => go({ name: "settings" }) },
+      settings.provider === "gemini" && settings.geminiKey
+        ? "Comentaris: Gemini (gratis). Quan s'acabi la quota del dia, el banc de comentaris pren el relleu."
+        : settings.provider === "claude" && settings.apiKey
+          ? "Comentaris: Claude (de pagament)."
+          : "Comentaris: banc gratuït sense IA. Amb una clau gratuïta de Gemini a Configuració, el banc creix i els fans responen millor.",
+    ),
     h(
       "section.card",
       null,
