@@ -42,6 +42,7 @@ export interface FanContext {
   allowGifts: boolean;
   gameMode: boolean;
   frameJpegBase64?: string;
+  people?: { name: string; kind: "her" | "him" }[]; // friends on camera, named by the streamer
 }
 
 export class FanAIError extends Error {
@@ -95,6 +96,11 @@ export function buildPrompt(c: FanContext): string {
     c.transcriptEarlier ? `Earlier in the stream the streamer said (excerpt):\n"""${c.transcriptEarlier}"""` : "",
     `What the streamer said in the last moments:\n"""${c.transcriptRecent || "(silence)"}"""`,
     c.recentComments.length ? `Recent chat (do not repeat):\n${c.recentComments.map((t) => `- ${t}`).join("\n")}` : "",
+    c.people?.length
+      ? `People on camera with the streamer, by name: ${c.people
+          .map((p) => (p.kind === "her" ? `${p.name} (a girl the streamer is with: viewers greet her, compliment her vibe and smile, ship her with the streamer, tease him about her; never sexual, never about her body)` : `${p.name} (a friend: viewers roast him playfully and ask him to do things)`))
+          .join("; ")}. About 1 in 3 messages mentions one of them by name.`
+      : "",
     c.pinned ? `The streamer pinned this comment and is answering it, so several viewers react to the answer: "${c.pinned}"` : "",
     c.allowGifts
       ? `Gifts: about 1 in 6 messages comes with a gift. Small gifts (rose, heart, coffee) are common; star, crown, diamond are occasional; rocket and universe are rare and only when something great happens.`

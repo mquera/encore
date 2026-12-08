@@ -227,3 +227,20 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* secret party panel: double-tap the video */
+.secret {
+  position: absolute; right: 10px; top: calc(var(--safe-top) + 110px); z-index: 5;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.secret[hidden] { display: none; }
+.secret button, .secret-name {
+  border: 0; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 600;
+  color: #fff; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.secret button:active { background: rgba(255, 255, 255, 0.3); }
+.secret-row { display: flex; gap: 4px; }
+.secret-name { width: 96px; font-size: 16px; padding: 6px 12px; }
+.secret-name::placeholder { color: #ccc; }
+.secret-listening { font-size: 11px; color: #ffe28a; text-shadow: 0 1px 2px #000; }
+.secret-listening[hidden] { display: none; }

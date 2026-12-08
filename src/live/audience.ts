@@ -12,6 +12,13 @@ export class Audience {
     this.viewers = Math.max(1, Math.round(Math.min(cap, 3 + Math.random() * 12)));
   }
 
+  /** Secret button: a wave of new viewers that stays (as if the live jumped 3 minutes ahead). */
+  surge() {
+    this.startedAt -= 3 * 60_000;
+    this.viewers = Math.round(Math.min(this.cap, this.viewers * 1.35 + this.cap * 0.08));
+    this.peak = Math.max(this.peak, this.viewers);
+  }
+
   /** Call about once per second. `talking` = the streamer spoke in the last ~8s. */
   tick(talking: boolean, hype: number): number {
     const minutes = (Date.now() - this.startedAt) / 60_000;

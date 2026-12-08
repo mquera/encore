@@ -10,8 +10,9 @@ import { claudeComments } from "../ai/claude";
 import { geminiComments } from "../ai/gemini";
 import { BankEngine, analyze } from "../bank/engine";
 import { saveToBank } from "../bank/store";
-import { avatarColor, followLine } from "../data/fans";
-import { giftById, type Gift } from "../data/gifts";
+import { avatarColor, followLine, randomHandle } from "../data/fans";
+import { GIFTS, giftById, randomGift, type Gift } from "../data/gifts";
+import { ABOUT, ASK, HELLO, HYPE, JOIN, LAUGH_LINES, TWO_HER, extractName, fill, type Person, type PersonKind } from "../data/party";
 import { saveVideo } from "../lib/videos";
 import { go } from "../main";
 
@@ -56,6 +57,13 @@ export function liveScreen(opts: LiveOptions) {
   let compositor: Compositor | null = null;
   let ended = false;
   let typed = ""; // messages the streamer typed instead of saying
+  // People on camera with the streamer, named after the chat asks "who is she?".
+  const people: Person[] = [];
+  let asking: { kind: PersonKind; mark: number; until: number; lastLen: number; stable: number } | null = null;
+  let mentionCursor = 0;
+  let focus: Person | undefined; // the person mentioned last, talked about more for a while
+  let peopleBoostUntil = 0;
+  const usedLines = new Set<string>();
 
   // ---- elements ----
   const video = h("video.cam", { playsInline: true, muted: true, autoplay: true });
@@ -68,6 +76,37 @@ export function liveScreen(opts: LiveOptions) {
   const pinnedEl = h("div.pinned");
   const recBadge = h("span.rec-badge", { hidden: true }, icon("rec", 10), "REC");
   const say = h("input.say", { placeholder: "Escriu al xat…", enterKeyHint: "send" });
+
+  // Secret panel: double-tap the video to show it. Nothing on screen gives it away.
+  const nameInput = h("input.secret-name", { placeholder: "Nom", autocapitalize: "words", enterKeyHint: "done" });
+  const listeningEl = h("small.secret-listening", { hidden: true }, "Escoltant el nom…");
+  const secretBtn = (label: string, fn: () => void) =>
+    h("button", { type: "button", onclick: () => { fn(); keepSecret(); } }, label);
+  const addTyped = (kind: PersonKind) => {
+    const name = extractName(nameInput.value, true);
+    if (name) addPerson(name, kind);
+    nameInput.value = "";
+    nameInput.blur();
+  };
+  const secret = h(
+    "div.secret",
+    { hidden: true },
+    secretBtn("Regals", giftRain),
+    secretBtn("Espectadors", viewerSurge),
+    secretBtn("Hype", hypeWave),
+    secretBtn("Riure", laughWave),
+    secretBtn("Qui és ella?", () => askWho("her")),
+    secretBtn("Qui és ell?", () => askWho("him")),
+    listeningEl,
+    h("div.secret-row", null, nameInput, secretBtn("ella", () => addTyped("her")), secretBtn("ell", () => addTyped("him"))),
+  );
+  let secretTimer = 0;
+  function keepSecret() {
+    clearTimeout(secretTimer);
+    secretTimer = window.setTimeout(() => {
+      if (document.activeElement !== nameInput) secret.hidden = true;
+    }, 6000);
+  }
 
   const el = h(
     "main.live",
@@ -93,6 +132,7 @@ export function liveScreen(opts: LiveOptions) {
     statusEl,
     giftBanner,
     heartsEl,
+    secret,
     h(
       "div.live-bottom",
       null,
@@ -115,11 +155,144 @@ export function liveScreen(opts: LiveOptions) {
     say.value = "";
     say.blur();
     pushComment({ user: profile.handle, text, system: true });
+    if (asking) {
+      const name = extractName(text, true);
+      if (name) addPerson(name, asking.kind);
+    }
     // Typed messages count as speech, so the fans react to them.
     typed += " " + text;
     listener.lastSpeechAt = Date.now();
     fetchMore(true);
   });
+
+  let lastTap = 0;
+  el.addEventListener("pointerup", (e) => {
+    if ((e.target as HTMLElement).closest("button, input, .comment, .secret, .pinned")) return;
+    const now = Date.now();
+    if (now - lastTap < 350) {
+      secret.hidden = !secret.hidden;
+      if (!secret.hidden) keepSecret();
+      lastTap = 0;
+    } else lastTap = now;
+  });
+  nameInput.addEventListener("focus", () => clearTimeout(secretTimer));
+  nameInput.addEventListener("blur", keepSecret);
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") addTyped(asking?.kind ?? "her");
+  });
+
+  // ---- party: secret buttons and people on camera ----
+  function chatLang(): "es" | "en" {
+    return settings.lang === "mix" ? (Math.random() < 0.75 ? "en" : "es") : settings.lang;
+  }
+
+  function line(set: { es: string[]; en: string[] }, vars: { name?: string; a?: string; b?: string } = {}): string {
+    const pool = set[chatLang()];
+    let pick = pool[Math.floor(Math.random() * pool.length)];
+    for (let i = 0; i < 6 && usedLines.has(pick + (vars.name ?? "")); i++) pick = pool[Math.floor(Math.random() * pool.length)];
+    usedLines.add(pick + (vars.name ?? ""));
+    return fill(pick, { ...vars, host: profile.name || profile.handle });
+  }
+
+  /** Several comments in quick succession, as if many people typed at once. */
+  function wave(make: () => string, n: number, spacing = 350) {
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => !ended && pushComment({ user: randomHandle(), text: make() }), i * spacing * (0.6 + Math.random() * 0.8));
+    }
+  }
+
+  const GIFT_LINES = { es: ["para ti", "toma", "ahí va", "te lo mereces", "regalito"], en: ["for you", "take this", "here you go", "you deserve it", "lil gift"] };
+
+  function giftRain() {
+    const big = GIFTS.filter((g) => g.tier === 3);
+    for (let i = 0; i < 9; i++) {
+      setTimeout(() => {
+        if (ended) return;
+        const user = randomHandle();
+        const gift = i === 8 ? big[Math.floor(Math.random() * big.length)] : randomGift();
+        pushComment({ user, text: line(gift.tier === 3 ? HYPE : GIFT_LINES), gift });
+        showGift(user, gift);
+      }, i * 450);
+    }
+  }
+
+  function viewerSurge() {
+    audience.surge();
+    viewersEl.textContent = formatCount(audience.viewers);
+    wave(() => line(JOIN), 4);
+  }
+
+  function hypeWave() {
+    hype = 1;
+    burstHearts(18);
+    wave(() => line(HYPE), 7, 280);
+  }
+
+  function laughWave() {
+    wave(() => line(LAUGH_LINES), 6, 300);
+  }
+
+  function askWho(kind: PersonKind) {
+    const len = transcript().length;
+    asking = { kind, mark: len, until: Date.now() + 30_000, lastLen: 0, stable: 0 };
+    listeningEl.hidden = false;
+    wave(() => line(ASK[kind]), 4, 500);
+  }
+
+  function addPerson(name: string, kind: PersonKind) {
+    asking = null;
+    listeningEl.hidden = true;
+    let p = people.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    if (!p) {
+      p = { name, kind, addedAt: Date.now() };
+      people.push(p);
+    }
+    focus = p;
+    peopleBoostUntil = Date.now() + 45_000;
+    mentionCursor = transcript().length; // the name just said is not a new mention
+    wave(() => line(HELLO[p.kind], { name: p.name }), 5, 400);
+  }
+
+  function aboutPeople(): string {
+    const girls = people.filter((p) => p.kind === "her");
+    if (girls.length >= 2 && Math.random() < 0.25) {
+      const [a, b] = [...girls].sort(() => Math.random() - 0.5);
+      return line(TWO_HER, { a: a.name, b: b.name });
+    }
+    const p = focus && Math.random() < 0.6 ? focus : people[Math.floor(Math.random() * people.length)];
+    return line(ABOUT[p.kind], { name: p.name });
+  }
+
+  /** Once a second: catch the name after "who is she?" and notice when a known name is said. */
+  function watchPeople() {
+    const full = transcript();
+    if (asking) {
+      if (Date.now() > asking.until) {
+        asking = null;
+        listeningEl.hidden = true;
+      } else {
+        const said = full.slice(asking.mark);
+        if (said.length === asking.lastLen) asking.stable++;
+        else {
+          asking.lastLen = said.length;
+          asking.stable = 0;
+        }
+        // A bare "Laura" only counts once the recogniser has settled on it.
+        const name = extractName(said, said.length > 0 && asking.stable >= 2);
+        if (name) addPerson(name, asking.kind);
+        else if (Math.random() < 0.1) pushComment({ user: randomHandle(), text: line(ASK[asking.kind]) });
+      }
+    }
+    if (people.length && full.length > mentionCursor) {
+      const fresh = full.slice(mentionCursor).toLowerCase();
+      mentionCursor = full.length;
+      const hit = people.find((p) => fresh.includes(p.name.toLowerCase()));
+      if (hit) {
+        focus = hit;
+        peopleBoostUntil = Math.max(peopleBoostUntil, Date.now() + 20_000);
+      }
+    }
+  }
 
   // ---- camera ----
   async function startCamera() {
@@ -247,6 +420,7 @@ export function liveScreen(opts: LiveOptions) {
       allowGifts: settings.gifts,
       gameMode: opts.gameMode,
       frameJpegBase64: useVision ? grabFrame(video) : undefined,
+      people: people.map((p) => ({ name: p.name, kind: p.kind })),
     };
 
     try {
@@ -286,6 +460,12 @@ export function liveScreen(opts: LiveOptions) {
   let dripTimer = 0;
   function drip() {
     if (ended) return;
+    // With people on camera, some comments are about them by name (more right after they are named or mentioned).
+    if (people.length && Math.random() < (Date.now() < peopleBoostUntil ? 0.45 : 0.2)) {
+      pushComment({ user: randomHandle(), text: aboutPeople() });
+      dripTimer = window.setTimeout(drip, (2600 / settings.commentRate) * (0.5 + Math.random()));
+      return;
+    }
     const next = queue.shift();
     if (next) {
       const gift = next.gift !== "none" && settings.gifts ? giftById(next.gift) : undefined;
@@ -311,6 +491,7 @@ export function liveScreen(opts: LiveOptions) {
     viewersEl.textContent = formatCount(audience.viewers);
     const s = Math.floor((Date.now() - startedAt) / 1000);
     timerEl.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    watchPeople();
     // When the streamer has said something new, ask for fresh reactions.
     if (transcript().length - transcriptCursor > (source === "bank" ? 25 : 60)) fetchMore();
   }, 1000);
@@ -390,6 +571,7 @@ export function liveScreen(opts: LiveOptions) {
     ended = true;
     clearInterval(secondTimer);
     clearTimeout(dripTimer);
+    clearTimeout(secretTimer);
     inFlight?.abort();
     listener.stop();
     if (!recorder) {
