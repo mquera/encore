@@ -17,6 +17,9 @@
 html, body { margin: 0; background: var(--bg); color: var(--text); }
 /* No double-tap zoom on iOS: the live uses double-tap for the secret panel. */
 html, body, .live { touch-action: manipulation; }
+/* While live the page must never scroll: on iOS a leftover scroll (after the
+   keyboard closes) shifts where taps land relative to what is drawn. */
+html.in-live, html.in-live body { position: fixed; inset: 0; overflow: hidden; height: 100%; }
 body {
   font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   overscroll-behavior: none;
@@ -246,6 +249,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .secret-name::placeholder { color: #ccc; }
 .secret-listening { font-size: 11px; color: #ffe28a; text-shadow: 0 1px 2px #000; }
 .secret-listening[hidden] { display: none; }
+.secret-heard { max-width: 200px; font-size: 11px; color: #ddd; text-align: right; text-shadow: 0 1px 2px #000; }
+.secret-heard:empty { display: none; }
+.live .iconbtn.mic.hearing { color: #4ade80; }
 .live .iconbtn.mic.off { color: #ff6b6b; }
 .live .iconbtn.mic.off .icon { position: relative; }
 .live .iconbtn.mic.off .icon::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; background: currentColor; transform: rotate(-45deg); }

@@ -109,13 +109,13 @@ const STOP = new Set(
   (
     "a al el la lo los las un una uno de del y o que es soy sóc soc se si no sí yo tu tú ella ell el ellos mi mis my me i im i'm you she he her his " +
     "is it its this that the an and or hi hola hey hello bueno pues vale ok okay amiga amigo novia friend girlfriend girl chica chico guy " +
-    "aqui aquí here nada nothing perdon sorry eh ah oh mm hmm sí yes yeah yep nope gracias thanks thank llama dic diu name"
+    "qué tal bien guay mola genial claro pues ya venga dale bro tío tio tía tia nena wow cool nice good fine mira look espera wait chicos guys gente people aqui aquí here nada nothing perdon sorry eh ah oh mm hmm sí yes yeah yep nope gracias thanks thank llama dic diu name"
   ).split(" "),
 );
 
 // "se llama Laura", "me llamo Laura", "her name is Laura", "és la Laura", "this is Laura"...
 const NAME_AFTER =
-  /(?:se llama|me llamo|em dic|es diu|her name is|his name is|my name is|name'?s|call me|llamadme|soy|sóc|soc|i'?m|this is|esta es|este es|aquesta és|aquest és|aquesta es|aquest es|es la|es el|és la|és el|it'?s|she'?s|he'?s)\s+([\p{L}][\p{L}'-]+)/iu;
+  /(?:se llama|me llamo|em dic|es diu|her name is|his name is|my name is|name is|name'?s|called|named|llamada|llamado|nombre es|el seu nom és|el seu nom es|call me|llamadme|soy|sóc|soc|i'?m|this is|esta es|este es|aquesta és|aquest és|aquesta es|aquest es|es la|es el|és la|és el|it'?s|she'?s|he'?s)\s+([\p{L}][\p{L}'-]+)/iu;
 
 /** Finds a person's name in what was said or typed after the chat asked "who is she?". */
 export function extractName(text: string, allowBare: boolean): string | undefined {
@@ -129,8 +129,13 @@ export function extractName(text: string, allowBare: boolean): string | undefine
     const w = words.find((x) => valid(x));
     if (w) return tidy(w);
   }
-  return undefined;
+  // The iPhone writes names with a capital letter: "vale pues Laura claro".
+  const capital = words.slice(1).find((x) => /^\p{Lu}\p{Ll}+$/u.test(x) && valid(x) && !COMMON_CAPS.has(x.toLowerCase()));
+  return capital ? tidy(capital) : undefined;
 }
+
+// Capitalised words the recogniser writes that are not people's names.
+const COMMON_CAPS = new Set(["instagram", "tiktok", "whatsapp", "barcelona", "madrid", "españa", "espanya", "catalunya", "dios", "god", "ok"]);
 
 function valid(w: string): boolean {
   return w.length >= 2 && w.length <= 16 && !STOP.has(w.toLowerCase()) && /^[\p{L}'-]+$/u.test(w);

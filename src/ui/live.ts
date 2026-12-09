@@ -98,6 +98,8 @@ export function liveScreen(opts: LiveOptions) {
   // Secret panel: double-tap the video to show it. Nothing on screen gives it away.
   const nameInput = h("input.secret-name", { placeholder: "Nom", autocapitalize: "words", enterKeyHint: "done" });
   const listeningEl = h("small.secret-listening", { hidden: true }, "Escoltant el nom…");
+  // What speech recognition understood, so you can tell if the voice is working.
+  const heardEl = h("small.secret-heard", null, "");
   const secretBtn = (label: string, fn: () => void) =>
     h("button", { type: "button", onclick: () => { fn(); keepSecret(); } }, label);
   const addTyped = (kind: PersonKind) => {
@@ -116,8 +118,22 @@ export function liveScreen(opts: LiveOptions) {
     secretBtn("Qui és ella?", () => askWho("her")),
     secretBtn("Qui és ell?", () => askWho("him")),
     listeningEl,
+    heardEl,
     h("div.secret-row", null, nameInput, secretBtn("ella", () => addTyped("her")), secretBtn("ell", () => addTyped("him"))),
   );
+  listener.onUpdate = (text) => {
+    heardEl.textContent = "He sentit: " + (text.length > 48 ? "…" + text.slice(-48) : text);
+    micBtn.classList.add("hearing");
+    clearTimeout(hearTimer);
+    hearTimer = window.setTimeout(() => micBtn.classList.remove("hearing"), 600);
+  };
+  listener.onError = (code) => {
+    heardEl.textContent =
+      code === "not-allowed" || code === "service-not-allowed"
+        ? "La veu no té permís: Configuració de l'iPhone > Privadesa > Reconeixement de veu."
+        : `Error de veu: ${code}`;
+  };
+  let hearTimer = 0;
   let secretTimer = 0;
   function keepSecret() {
     clearTimeout(secretTimer);
@@ -139,7 +155,7 @@ export function liveScreen(opts: LiveOptions) {
         "div.host",
         null,
         h("div.avatar", { style: { background: avatarColor(profile.handle) } }, (profile.name || "?")[0].toUpperCase()),
-        h("div", null, h("b", null, profile.handle), h("small", null, `${formatCount(store.stats.followers + Math.round(settings.maxViewers * 6.3))} seguidors`)),
+        h("b", null, profile.handle),
       ),
       h("div.live-pill", null, h("span.live-label", null, "LIVE"), timerEl),
       h("div.viewers", null, icon("eye", 16), viewersEl),
@@ -534,6 +550,16 @@ export function liveScreen(opts: LiveOptions) {
     recBadge.hidden = false;
   }
 
+  // ---- page pinned while live (see .in-live in styles.css) ----
+  document.documentElement.classList.add("in-live");
+  const unscroll = () => {
+    if (document.activeElement instanceof HTMLInputElement) return;
+    window.scrollTo(0, 0);
+  };
+  window.visualViewport?.addEventListener("resize", unscroll);
+  window.visualViewport?.addEventListener("scroll", unscroll);
+  el.addEventListener("focusout", () => setTimeout(unscroll, 60));
+
   // ---- screen and background ----
   let wakeLock: { release(): Promise<void> } | null = null;
   async function keepAwake() {
@@ -616,6 +642,9 @@ export function liveScreen(opts: LiveOptions) {
     clearTimeout(dripTimer);
     clearTimeout(secretTimer);
     document.removeEventListener("visibilitychange", onVisible);
+    document.documentElement.classList.remove("in-live");
+    window.visualViewport?.removeEventListener("resize", unscroll);
+    window.visualViewport?.removeEventListener("scroll", unscroll);
     wakeLock?.release().catch(() => {});
     inFlight?.abort();
     listener.stop();

@@ -64,6 +64,7 @@ export class Listener {
   private interim = "";
   lastSpeechAt = 0;
   onUpdate: (text: string) => void = () => {};
+  onError: (code: string) => void = () => {};
 
   constructor(private lang: keyof typeof LOCALE) {}
 
@@ -96,6 +97,7 @@ export class Listener {
       this.onUpdate(this.text);
     };
     rec.onerror = (e) => {
+      if (e.error !== "no-speech" && e.error !== "aborted") this.onError(e.error);
       if (e.error === "not-allowed" || e.error === "service-not-allowed") this.running = false;
     };
     rec.onend = () => {
