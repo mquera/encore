@@ -4,7 +4,8 @@ export type Facing = "user" | "environment";
 
 export async function openCamera(facing: Facing): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({
-    video: { facingMode: facing, width: { ideal: 1080 }, height: { ideal: 1920 } },
+    // 1280x720 is a native camera format on iPhone; iOS rotates it to portrait by itself.
+    video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
     audio: { echoCancellation: true, noiseSuppression: true },
   });
 }

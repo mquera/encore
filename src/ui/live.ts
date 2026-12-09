@@ -68,6 +68,12 @@ export function liveScreen(opts: LiveOptions) {
 
   // ---- elements ----
   const video = h("video.cam", { playsInline: true, muted: true, autoplay: true });
+  // iOS only keeps the camera inside the page (instead of a native fullscreen player
+  // that covers the app and eats every tap) if these are real attributes.
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+  video.setAttribute("muted", "");
+  video.disablePictureInPicture = true;
   const viewersEl = h("span", null, "0");
   const timerEl = h("span.timer", null, "00:00");
   const commentsEl = h("div.comments");
