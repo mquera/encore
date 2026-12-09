@@ -80,7 +80,14 @@ export function liveScreen(opts: LiveOptions) {
   const heartsEl = h("div.hearts");
   const giftBanner = h("div.gift-banner");
   const statusEl = h("div.live-status");
-  const pinnedEl = h("div.pinned");
+  // Tap the pinned comment to unpin it.
+  const pinnedEl = h("div.pinned", {
+    onclick: () => {
+      pinned = undefined;
+      pinnedEl.classList.remove("on");
+      pinnedEl.replaceChildren();
+    },
+  });
   const recBadge = h("span.rec-badge", { hidden: true }, icon("rec", 10), "REC");
   const say = h("input.say", { placeholder: "Escriu al xat…", enterKeyHint: "send" });
 
@@ -95,13 +102,13 @@ export function liveScreen(opts: LiveOptions) {
     else listener.stop();
   }
 
-  // Secret panel: double-tap the video to show it. Nothing on screen gives it away.
+  // Secret panel: double-tap the video to show it, double-tap again to hide it. Nothing on screen gives it away.
   const nameInput = h("input.secret-name", { placeholder: "Nom", autocapitalize: "words", enterKeyHint: "done" });
   const listeningEl = h("small.secret-listening", { hidden: true }, "Escoltant el nom…");
   // What speech recognition understood, so you can tell if the voice is working.
   const heardEl = h("small.secret-heard", null, "");
   const secretBtn = (label: string, fn: () => void) =>
-    h("button", { type: "button", onclick: () => { fn(); keepSecret(); } }, label);
+    h("button", { type: "button", onclick: fn }, label);
   const addTyped = (kind: PersonKind) => {
     const name = extractName(nameInput.value, true);
     if (name) addPerson(name, kind);
@@ -134,13 +141,6 @@ export function liveScreen(opts: LiveOptions) {
         : `Error de veu: ${code}`;
   };
   let hearTimer = 0;
-  let secretTimer = 0;
-  function keepSecret() {
-    clearTimeout(secretTimer);
-    secretTimer = window.setTimeout(() => {
-      if (document.activeElement !== nameInput) secret.hidden = true;
-    }, 6000);
-  }
 
   const el = h(
     "main.live",
@@ -206,12 +206,9 @@ export function liveScreen(opts: LiveOptions) {
     const now = Date.now();
     if (now - lastTap < 350) {
       secret.hidden = !secret.hidden;
-      if (!secret.hidden) keepSecret();
       lastTap = 0;
     } else lastTap = now;
   });
-  nameInput.addEventListener("focus", () => clearTimeout(secretTimer));
-  nameInput.addEventListener("blur", keepSecret);
   nameInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") addTyped(asking?.kind ?? "her");
   });
@@ -640,7 +637,6 @@ export function liveScreen(opts: LiveOptions) {
     ended = true;
     clearInterval(secondTimer);
     clearTimeout(dripTimer);
-    clearTimeout(secretTimer);
     document.removeEventListener("visibilitychange", onVisible);
     document.documentElement.classList.remove("in-live");
     window.visualViewport?.removeEventListener("resize", unscroll);

@@ -1,6 +1,6 @@
 # Mode festa
 
-Durant el directe, toca dues vegades la pantalla (sobre la imatge, no sobre el xat) i apareix un panell petit a la dreta. Es tanca sol als 6 segons, o tornant a tocar dues vegades.
+Durant el directe, toca dues vegades la pantalla (sobre la imatge, no sobre el xat) i apareix un panell petit a la dreta. Es tanca tornant a tocar dues vegades. Per desfixar un comentari fixat, toca-l.
 
 | Botó | Què passa |
 |---|---|
