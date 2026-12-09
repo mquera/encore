@@ -22,8 +22,8 @@ export class Audience {
   /** Call about once per second. `talking` = the streamer spoke in the last ~8s. */
   tick(talking: boolean, hype: number): number {
     const minutes = (Date.now() - this.startedAt) / 60_000;
-    // Reaches ~60% of the cap after 4 minutes, ~90% after 10, if the streamer keeps talking.
-    const growth = 1 - Math.exp(-minutes / 4.5);
+    // Reaches ~60% of the cap after 2 minutes, ~90% after 5, if the streamer keeps talking.
+    const growth = 1 - Math.exp(-minutes / 2.2);
     const engagement = talking ? 1 : 0.55;
     this.target = this.cap * growth * engagement * (0.85 + Math.min(hype, 1) * 0.15);
     this.target = Math.max(this.target, Math.min(this.cap, 5));

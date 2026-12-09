@@ -2,11 +2,11 @@
 
 export type Facing = "user" | "environment";
 
-export async function openCamera(facing: Facing): Promise<MediaStream> {
+export async function openCamera(facing: Facing, withAudio = true): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({
     // 1280x720 is a native camera format on iPhone; iOS rotates it to portrait by itself.
     video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
-    audio: { echoCancellation: true, noiseSuppression: true },
+    audio: withAudio ? { echoCancellation: true, noiseSuppression: true } : false,
   });
 }
 
@@ -71,6 +71,14 @@ export class Listener {
     const w = window as unknown as Record<string, new () => Recognition>;
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Ctor) return;
+    if (this.running && this.rec) {
+      try {
+        this.rec.start();
+      } catch {
+        // still running
+      }
+      return;
+    }
     this.running = true;
     const rec = new Ctor();
     rec.lang = LOCALE[this.lang];

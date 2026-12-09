@@ -139,7 +139,7 @@ export function liveScreen(opts: LiveOptions) {
         "div.host",
         null,
         h("div.avatar", { style: { background: avatarColor(profile.handle) } }, (profile.name || "?")[0].toUpperCase()),
-        h("div", null, h("b", null, profile.handle), h("small", null, `${formatCount(store.stats.followers)} seguidors`)),
+        h("div", null, h("b", null, profile.handle), h("small", null, `${formatCount(store.stats.followers + Math.round(settings.maxViewers * 6.3))} seguidors`)),
       ),
       h("div.live-pill", null, h("span.live-label", null, "LIVE"), timerEl),
       h("div.viewers", null, icon("eye", 16), viewersEl),
@@ -317,7 +317,8 @@ export function liveScreen(opts: LiveOptions) {
   async function startCamera() {
     stopStream(stream);
     try {
-      stream = await openCamera(facing);
+      // The mic stream is only for recordings; in private mode speech recognition is enough.
+      stream = await openCamera(facing, !settings.privateMode);
       video.srcObject = stream;
       video.classList.toggle("mirror", facing === "user");
       await video.play().catch(() => {});
@@ -467,7 +468,7 @@ export function liveScreen(opts: LiveOptions) {
 
   function fillFromBank(recent: string, urgent: boolean) {
     if (!bank) return;
-    const signals = analyze(recent + (pinned ? " " + pinned : ""), Date.now() - listener.lastSpeechAt);
+    const signals = analyze(recent + (pinned ? " " + pinned : ""), listening ? Date.now() - listener.lastSpeechAt : 0);
     // Small batches so the chat follows each new sentence.
     const n = Math.max(3, Math.round(batchSize() / 3));
     if (urgent) queue.length = 0;
@@ -503,7 +504,7 @@ export function liveScreen(opts: LiveOptions) {
   }
 
   const secondTimer = window.setInterval(() => {
-    const talking = Date.now() - listener.lastSpeechAt < 8000;
+    const talking = !listening || Date.now() - listener.lastSpeechAt < 8000;
     hype = Math.max(0, hype - 0.01);
     const likes = audience.tick(talking, hype);
     if (likes > 0 && Math.random() < 0.5) burstHearts(Math.min(4, 1 + Math.floor(likes / 10)));
@@ -533,6 +534,26 @@ export function liveScreen(opts: LiveOptions) {
     recBadge.hidden = false;
   }
 
+  // ---- screen and background ----
+  let wakeLock: { release(): Promise<void> } | null = null;
+  async function keepAwake() {
+    try {
+      const nav = navigator as unknown as { wakeLock?: { request(t: "screen"): Promise<{ release(): Promise<void> }> } };
+      wakeLock = (await nav.wakeLock?.request("screen")) ?? null;
+    } catch {
+      // Not available (older iOS or low power mode): the screen may dim.
+    }
+  }
+  async function onVisible() {
+    if (document.visibilityState !== "visible" || ended) return;
+    // iOS releases the wake lock and stops the camera when the app goes to the background.
+    keepAwake();
+    if (!stream || stream.getVideoTracks().every((t) => t.readyState === "ended")) await startCamera();
+    else video.play().catch(() => {});
+    if (listening && speechSupported()) listener.start();
+    listener.lastSpeechAt = Date.now();
+  }
+
   // ---- lifecycle ----
   async function begin() {
     bank = await BankEngine.load();
@@ -543,7 +564,8 @@ export function liveScreen(opts: LiveOptions) {
     } else if (speechSupported()) listener.start();
     else setStatus("Aquest navegador no té reconeixement de veu; escriu al xat perquè els fans reaccionin.");
     if (settings.record && !settings.privateMode) await startRecording();
-    pushComment({ user: "encore", text: "Estàs en directe. Saluda el teu públic!", system: true });
+    keepAwake();
+    document.addEventListener("visibilitychange", onVisible);
     fetchMore(true);
     drip();
   }
@@ -593,6 +615,8 @@ export function liveScreen(opts: LiveOptions) {
     clearInterval(secondTimer);
     clearTimeout(dripTimer);
     clearTimeout(secretTimer);
+    document.removeEventListener("visibilitychange", onVisible);
+    wakeLock?.release().catch(() => {});
     inFlight?.abort();
     listener.stop();
     if (!recorder) {
